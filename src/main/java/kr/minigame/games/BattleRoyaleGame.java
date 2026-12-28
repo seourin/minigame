@@ -33,7 +33,7 @@ import java.util.function.Consumer;
  */
 public final class BattleRoyaleGame extends Game {
 
-    private record Phase(int wait, int shrink, double ratio) { }
+    private record Phase(int waitSec, int shrink, double ratio) { }
 
     private record Loot(Material material, int min, int max, int weight) { }
 
@@ -223,15 +223,15 @@ public final class BattleRoyaleGame extends Game {
         if (phase < phases.size()) {
             Phase ph = phases.get(phase);
             phaseElapsed++;
-            if (phaseElapsed <= ph.wait()) {
+            if (phaseElapsed <= ph.waitSec()) {
                 curSize = fromSize;
-                if (phaseElapsed == ph.wait() - 10) {
+                if (phaseElapsed == ph.waitSec() - 10) {
                     broadcast("10초 후 자기장이 줄어듭니다!", NamedTextColor.YELLOW);
                 }
-            } else if (phaseElapsed <= ph.wait() + ph.shrink()) {
-                double t = (phaseElapsed - ph.wait()) / (double) Math.max(1, ph.shrink());
+            } else if (phaseElapsed <= ph.waitSec() + ph.shrink()) {
+                double t = (phaseElapsed - ph.waitSec()) / (double) Math.max(1, ph.shrink());
                 curSize = fromSize + (toSize - fromSize) * t;
-                if (phaseElapsed == ph.wait() + 1) {
+                if (phaseElapsed == ph.waitSec() + 1) {
                     broadcast("자기장이 줄어들기 시작했습니다!", NamedTextColor.RED);
                 }
             } else {
@@ -323,8 +323,8 @@ public final class BattleRoyaleGame extends Game {
             s += " | 보호 시간 " + (grace - elapsed) + "초";
         } else if (phase < phases.size()) {
             Phase ph = phases.get(phase);
-            if (phaseElapsed <= ph.wait()) {
-                s += " | 자기장 축소까지 " + fmtTime(ph.wait() - phaseElapsed);
+            if (phaseElapsed <= ph.waitSec()) {
+                s += " | 자기장 축소까지 " + fmtTime(ph.waitSec() - phaseElapsed);
             } else {
                 s += " | 자기장 축소 중";
             }

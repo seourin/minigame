@@ -1,5 +1,5 @@
 name: MiniGameHeaven
-version: "1.1.0"
+version: "1.1.1"
 main: kr.minigame.MiniGamePlugin
 api-version: '26.1'
 description: 모루 피하기, 눈 파기, TNT 런, 술래잡기, 배틀로얄 미니게임 모음

@@ -229,6 +229,20 @@ public final class MiniGameCommand implements CommandExecutor, TabCompleter {
                     return;
                 }
                 Location l = p.getLocation();
+                int bx = l.getBlockX();
+                int by = l.getBlockY();
+                int bz = l.getBlockZ();
+                // /미니게임 위치1 <이름> <x> <y> <z>  (각 좌표는 숫자 또는 ~숫자: 내가 서 있는 블록 기준 상대 좌표)
+                if (args.length >= 5) {
+                    try {
+                        bx = (int) Math.floor(coord(args[2], l.getBlockX()));
+                        by = (int) Math.floor(coord(args[3], l.getBlockY()));
+                        bz = (int) Math.floor(coord(args[4], l.getBlockZ()));
+                    } catch (NumberFormatException e) {
+                        say(sender, "좌표는 숫자 또는 ~숫자 형식으로 입력해주세요. 예: /미니게임 위치1 이름 ~-21 ~0 ~-21", NamedTextColor.RED);
+                        return;
+                    }
+                }
                 if (a.worldName != null && !a.worldName.equals(l.getWorld().getName()) && (a.hasPos1 || a.hasPos2)) {
                     a.hasPos1 = false;
                     a.hasPos2 = false;
@@ -236,25 +250,40 @@ public final class MiniGameCommand implements CommandExecutor, TabCompleter {
                 }
                 a.worldName = l.getWorld().getName();
                 if (sub.equals("위치1")) {
-                    a.x1 = l.getBlockX();
-                    a.y1 = l.getBlockY();
-                    a.z1 = l.getBlockZ();
+                    a.x1 = bx;
+                    a.y1 = by;
+                    a.z1 = bz;
                     a.hasPos1 = true;
                 } else {
-                    a.x2 = l.getBlockX();
-                    a.y2 = l.getBlockY();
-                    a.z2 = l.getBlockZ();
+                    a.x2 = bx;
+                    a.y2 = by;
+                    a.z2 = bz;
                     a.hasPos2 = true;
                 }
                 mgr().save();
-                say(sender, sub + " 설정: " + l.getBlockX() + ", " + l.getBlockY() + ", " + l.getBlockZ(), NamedTextColor.GREEN);
+                say(sender, sub + " 설정: " + bx + ", " + by + ", " + bz, NamedTextColor.GREEN);
             }
             case "스폰추가" -> {
                 Player p = player(sender);
                 if (p == null) {
                     return;
                 }
-                a.spawns.add(p.getLocation());
+                Location l = p.getLocation();
+                Location spawn = l.clone();
+                // /미니게임 스폰추가 <이름> <x> <y> <z> [방향(yaw)]  (숫자 또는 ~숫자: 내가 서 있는 블록 중앙 기준 상대 좌표)
+                if (args.length >= 5) {
+                    try {
+                        double x = coord(args[2], l.getBlockX() + 0.5);
+                        double y = coord(args[3], l.getBlockY());
+                        double z = coord(args[4], l.getBlockZ() + 0.5);
+                        float yaw = args.length >= 6 ? Float.parseFloat(args[5]) : l.getYaw();
+                        spawn = new Location(l.getWorld(), x, y, z, yaw, 0f);
+                    } catch (NumberFormatException e) {
+                        say(sender, "좌표는 숫자 또는 ~숫자 형식으로 입력해주세요. 예: /미니게임 스폰추가 이름 ~14 ~22 ~0", NamedTextColor.RED);
+                        return;
+                    }
+                }
+                a.spawns.add(spawn);
                 mgr().save();
                 say(sender, "스폰 추가 (총 " + a.spawns.size() + "개)", NamedTextColor.GREEN);
             }
@@ -325,6 +354,14 @@ public final class MiniGameCommand implements CommandExecutor, TabCompleter {
             }
             default -> { }
         }
+    }
+
+    /** "~"(현재 위치), "~5"(현재 위치 +5), "100"(절대 좌표) */
+    private static double coord(String s, double base) {
+        if (s.startsWith("~")) {
+            return s.length() == 1 ? base : base + Double.parseDouble(s.substring(1));
+        }
+        return Double.parseDouble(s);
     }
 
     private Player player(CommandSender s) {
